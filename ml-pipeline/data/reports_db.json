@@ -1,0 +1,35 @@
+[
+  {
+    "latitude": 10.9028955,
+    "longitude": 76.9050251,
+    "issue_type": "Bad Road",
+    "description": "User reported Bad Road",
+    "timestamp": 1772521111.507,
+    "way_id": "Unknown",
+    "road_name": "Unknown"
+  },
+  {
+    "latitude": 10.9029258,
+    "longitude": 76.9050069,
+    "end_lat": null,
+    "end_lon": null,
+    "issue_type": "Bad Road",
+    "description": "User reported Bad Road",
+    "timestamp": 1772564752.532,
+    "image_data": null,
+    "way_id": "380702786",
+    "road_name": "Unknown Road"
+  },
+  {
+    "latitude": 10.9042162,
+    "longitude": 76.9040703,
+    "end_lat": null,
+    "end_lon": null,
+    "issue_type": "Bad Road",
+    "description": "User reported Bad Road",
+    "timestamp": 1772600028.297,
+    "image_data": null,
+    "way_id": "Unknown",
+    "road_name": "Unknown"
+  }
+]

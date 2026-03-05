@@ -1,0 +1,48 @@
+{
+  "1368284547": {
+    "total_score": 1.4235499417885125,
+    "count": 2,
+    "metadata": {
+      "way_id": 1368284547,
+      "street_name": "Unknown Road",
+      "road_type": "footway",
+      "speed_limit": "N/A"
+    }
+  },
+  "380702786": {
+    "total_score": 28.835430490323926,
+    "count": 41,
+    "metadata": {
+      "way_id": 380702786,
+      "street_name": "Unknown Road",
+      "road_type": "unclassified",
+      "speed_limit": "N/A"
+    }
+  },
+  "52063804": {
+    "total_score": 0.608230011752164,
+    "count": 1,
+    "trips": [
+      "test_bumpy"
+    ],
+    "metadata": {
+      "way_id": 52063804,
+      "street_name": "Unknown Road",
+      "road_type": "footway",
+      "speed_limit": "N/A"
+    }
+  },
+  "36882312": {
+    "total_score": 0.6942442672725018,
+    "count": 1,
+    "trips": [
+      "test_smooth"
+    ],
+    "metadata": {
+      "way_id": 36882312,
+      "street_name": "Unknown Road",
+      "road_type": "service",
+      "speed_limit": "N/A"
+    }
+  }
+}

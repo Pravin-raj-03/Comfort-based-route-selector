@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Road Comfort Navigator</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --smooth: #10b981;
+            --moderate: #f59e0b;
+            --poor: #ef4444;
+            --bg: #0f172a;
+        }
+
+        body,
+        html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg);
+            color: white;
+            overflow: hidden;
+        }
+
+        #map {
+            height: 100vh;
+            width: 100vw;
+            z-index: 1;
+        }
+
+        .overlay {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 1000;
+            width: 350px;
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+        }
+
+        h1 {
+            margin: 0 0 8px 0;
+            font-size: 24px;
+            background: linear-gradient(135deg, #fff 0%, #a5b4fc 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p.subtitle {
+            margin: 0 0 24px 0;
+            font-size: 14px;
+            color: #94a3b8;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            background: var(--primary);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            filter: brightness(1.1);
+            transform: translateY(-2px);
+        }
+
+        .legend {
+            margin-top: 24px;
+            padding-top: 24px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 12px;
+        }
+
+        .status-panel {
+            margin-top: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 16px;
+            display: none;
+        }
+
+        .route-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .label {
+            color: #94a3b8;
+            font-size: 12px;
+        }
+
+        .value {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .score-bar-container {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .score-bar {
+            height: 100%;
+            width: 0%;
+            transition: width 1s ease;
+        }
+
+        /* Leaflet Overrides */
+        .leaflet-container {
+            background: var(--bg) !important;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="overlay">
+        <h1>Road Comfort</h1>
+        <p class="subtitle">Intelligent Comfort-Based Routing</p>
+
+        <div id="controls">
+            <p style="font-size: 13px; color: #cbd5e1;">Click on the map to set your destination from <b>MG Road,
+                    Bangalore</b>.</p>
+            <button class="btn" id="findRouteBtn">Find Best Comfort Route</button>
+        </div>
+
+        <div class="status-panel" id="statusPanel">
+            <div class="route-info">
+                <div>
+                    <div class="label">Distance</div>
+                    <div class="value" id="distValue">0.0 km</div>
+                </div>
+                <div>
+                    <div class="label">Comfort Index</div>
+                    <div class="value" id="comfortValue">--</div>
+                </div>
+            </div>
+            <div class="score-bar-container">
+                <div class="score-bar" id="scoreBar"></div>
+            </div>
+            <p style="font-size: 12px; color: #94a3b8; margin-top:12px;" id="routeDesc">Calculating smoothest path...
+            </p>
+        </div>
+
+        <div class="legend">
+            <div class="legend-item">
+                <div class="dot" style="background: var(--smooth);"></div> Smooth Road
+            </div>
+            <div class="legend-item">
+                <div class="dot" style="background: var(--moderate);"></div> Moderate Vibrations
+            </div>
+            <div class="legend-item">
+                <div class="dot" style="background: var(--poor);"></div> Poor Condition / Potholes
+            </div>
+        </div>
+    </div>
+
+    <div id="map"></div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // Initial state: MG Road, Bangalore
+        const startPos = [12.9745, 77.6111];
+        let destPos = null;
+        let destMarker = null;
+
+        const map = L.map('map').setView(startPos, 14);
+
+        // CartoDB Dark Matter tiles for premium look
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+            attribution: '&copy; OpenStreetMap &copy; CARTO'
+        }).addTo(map);
+
+        L.circleMarker(startPos, {
+            radius: 8,
+            fillColor: "#6366f1",
+            color: "#fff",
+            weight: 2,
+            opacity: 1,
+            fillOpacity: 1
+        }).addTo(map).bindPopup("Current Location: MG Road");
+
+        map.on('click', (e) => {
+            const { lat, lng } = e.latlng;
+            destPos = [lat, lng];
+
+            if (destMarker) map.removeLayer(destMarker);
+
+            destMarker = L.marker(destPos).addTo(map);
+            console.log("Destination set to:", destPos);
+        });
+
+        document.getElementById('findRouteBtn').addEventListener('click', async () => {
+            if (!destPos) {
+                alert("Please click on the map to select a destination first.");
+                return;
+            }
+
+            const btn = document.getElementById('findRouteBtn');
+            btn.innerText = "Processing...";
+            btn.disabled = true;
+
+            try {
+                const response = await fetch('/api/v1/route', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        start_lat: startPos[0],
+                        start_lon: startPos[1],
+                        end_lat: destPos[0],
+                        end_lon: destPos[1]
+                    })
+                });
+
+                const data = await response.json();
+                const bestRoute = data.best_comfort_route;
+
+                // Update UI
+                document.getElementById('statusPanel').style.display = 'block';
+                document.getElementById('distValue').innerText = (bestRoute.distance / 1000).toFixed(1) + " km";
+                document.getElementById('comfortValue').innerText = (bestRoute.comfort_score * 100).toFixed(0) + "%";
+
+                const bar = document.getElementById('scoreBar');
+                bar.style.width = (bestRoute.comfort_score * 100) + "%";
+                bar.style.background = bestRoute.comfort_score > 0.8 ? '#10b981' : '#f59e0b';
+
+                document.getElementById('routeDesc').innerText = "Found a " + (bestRoute.comfort_score > 0.8 ? "smooth" : "moderate") + " route skipping known poor patches.";
+
+                // Draw route
+                const polyline = L.geoJSON(bestRoute.geometry, {
+                    style: {
+                        color: bar.style.background,
+                        weight: 6,
+                        opacity: 0.8,
+                        lineCap: 'round'
+                    }
+                }).addTo(map);
+
+                map.fitBounds(polyline.getBounds());
+
+            } catch (err) {
+                console.error(err);
+                alert("Failed to fetch route. Is the backend running?");
+            } finally {
+                btn.innerText = "Find Best Comfort Route";
+                btn.disabled = false;
+            }
+        });
+    </script>
+</body>
+
+</html>
