@@ -11,7 +11,7 @@ logger = logging.getLogger(__name__)
 
 def main():
     # 1. Load Preprocessed Data
-    data_path = Path("c:/Users/pravin raj/OneDrive/Desktop/comfort-based-road-selector/ml-pipeline/training/processed_data.npz")
+    data_path = Path(__file__).resolve().parents[2] / "ml-pipeline/training/processed_data.npz"
     if not data_path.exists():
         logger.error(f"Processed data not found at {data_path}. Run data_preprocessor.py first.")
         return
@@ -32,12 +32,12 @@ def main():
     )
 
     # 3. Load Config
-    config_path = "c:/Users/pravin raj/OneDrive/Desktop/comfort-based-road-selector/ml-pipeline/config/model_config.yaml"
+    config_path = str(Path(__file__).resolve().parents[2] / "ml-pipeline/config/model_config.yaml")
     config = load_config(config_path)
 
     # 4. Train LSTM Encoder
     device = "cuda" if torch.cuda.is_available() else "cpu"
-    output_dir = "c:/Users/pravin raj/OneDrive/Desktop/comfort-based-road-selector/ml-pipeline/inference/models"
+    output_dir = str(Path(__file__).resolve().parents[2] / "ml-pipeline/inference/models")
     
     logger.info("Step 1: Training LSTM Encoder...")
     encoder = train_lstm_encoder(

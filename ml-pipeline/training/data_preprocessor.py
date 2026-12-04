@@ -89,13 +89,13 @@ class DataPreprocessor:
         return windows, labels
 
 if __name__ == "__main__":
-    base_dir = "c:/Users/pravin raj/OneDrive/Desktop/comfort-based-road-selector"
+    base_dir = str(Path(__file__).resolve().parents[2])
     preprocessor = DataPreprocessor(window_size=20, overlap=10)
     X, y = preprocessor.process_directory(base_dir)
     
     print(f"Total windows: {len(X)}")
     print(f"Class distribution: {np.bincount(y)}")
     
-    output_path = Path("c:/Users/pravin raj/OneDrive/Desktop/comfort-based-road-selector/ml-pipeline/training/processed_data.npz")
+    output_path = Path(__file__).resolve().parents[2] / "ml-pipeline/training/processed_data.npz"
     np.savez_compressed(output_path, X=X, y=y)
     print(f"Saved processed data to {output_path}")

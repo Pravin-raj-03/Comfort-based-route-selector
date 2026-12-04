@@ -8,7 +8,7 @@ BASE_URL = "http://localhost:8080/api/v1"
 
 def simulate_mobile_trip():
     # 1. Load some sensor windows
-    data_path = Path("c:/Users/pravin raj/OneDrive/Desktop/comfort-based-road-selector/ml-pipeline/training/processed_data.npz")
+    data_path = Path(__file__).resolve().parents[1] / "ml-pipeline/training/processed_data.npz"
     if not data_path.exists():
         print("Processed data not found. Run preprocessor first.")
         return

@@ -1,3 +1,4 @@
+from pathlib import Path
 import numpy as np
 from inference.pipeline import RoadComfortPipeline
 import torch
@@ -5,7 +6,7 @@ import os
 
 def test_inference():
     # Paths
-    model_dir = "c:/Users/pravin raj/OneDrive/Desktop/comfort-based-road-selector/ml-pipeline/inference/models"
+    model_dir = str(Path(__file__).resolve().parents[1] / "ml-pipeline/inference/models")
     lstm_path = os.path.join(model_dir, "lstm_encoder_best.pt")
     rf_path = os.path.join(model_dir, "rf_classifier.pkl")
     scaler_path = os.path.join(model_dir, "scaler.pkl")
@@ -20,7 +21,7 @@ def test_inference():
     )
     
     # Load sample data
-    data_path = "c:/Users/pravin raj/OneDrive/Desktop/comfort-based-road-selector/ml-pipeline/training/processed_data.npz"
+    data_path = str(Path(__file__).resolve().parents[1] / "ml-pipeline/training/processed_data.npz")
     data = np.load(data_path)
     X = data['X']
     y = data['y']
